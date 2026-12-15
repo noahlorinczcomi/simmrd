@@ -1,0 +1,18 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "r",
+      "package-name": "simmrd",
+      "include-component-in-tag": false,
+      "bump-minor-pre-major": true,
+      "changelog-path": "NEWS.md",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "cli/pixi.toml",
+          "jsonpath": "$.workspace.version"
+        }
+      ]
+    }
+  }
+}

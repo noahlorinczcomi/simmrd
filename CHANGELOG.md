@@ -2,6 +2,8 @@
 
 All notable changes to this project are recorded here, organized by date.
 
+> **Release notes for versions after v0.0.1 are in [NEWS.md](NEWS.md)**, which [release-please](https://github.com/googleapis/release-please) writes automatically from commit messages. This file keeps the earlier history.
+
 ---
 
 ## 2026-05-17
