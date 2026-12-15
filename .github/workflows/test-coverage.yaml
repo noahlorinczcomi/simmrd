@@ -1,3 +1,6 @@
+# Measures test coverage with covr and reports it on the workflow run's summary
+# page (overall and per file). Fails if any test fails; coverage itself never
+# fails the build.
 on:
   push:
     branches: [main]
@@ -24,7 +27,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr, any::xml2
+          extra-packages: any::covr
           needs: coverage
 
       - name: Test coverage
@@ -34,15 +37,19 @@ jobs:
             clean = FALSE,
             install_path = file.path(normalizePath(Sys.getenv("RUNNER_TEMP"), winslash = "/"), "package")
           )
-          covr::to_cobertura(cov)
-        shell: Rscript {0}
+          print(cov)
 
-      - uses: codecov/codecov-action@v5
-        with:
-          fail_ci_if_error: ${{ github.event_name != 'pull_request' && true || false }}
-          files: ./cobertura.xml
-          disable_search: true
-          token: ${{ secrets.CODECOV_TOKEN }}
+          by_file <- sort(covr::coverage_to_list(cov)$filecoverage)
+          summary_md <- c(
+            sprintf("## Test coverage: %.1f%%", covr::percent_coverage(cov)),
+            "",
+            "| File | Coverage |",
+            "|---|---:|",
+            sprintf("| `%s` | %.1f%% |", names(by_file), by_file)
+          )
+          out <- Sys.getenv("GITHUB_STEP_SUMMARY")
+          if (nzchar(out)) write(summary_md, out, append = TRUE)
+        shell: Rscript {0}
 
       - name: Show testthat output
         if: always()
